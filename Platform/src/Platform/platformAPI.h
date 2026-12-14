@@ -134,6 +134,13 @@ namespace PH::Platform {
 #define PH_DIALOG_NOTESTFILECREATE         0x00010000
 #define PH_DIALOG_NONETWORKBUTTON          0x00020000
 
+	struct OpenFolderDialogInfo {
+		PH::sizeptr resultbuffersize;
+		char* resultbuffer;
+
+		const char* startingdir;
+	};
+
 	struct OpenFileDialogInfo {
 		PH::sizeptr resultbuffersize;
 		char* resultbuffer;
@@ -687,6 +694,8 @@ namespace PH::Platform {
 	PH_PLATFORM_API bool32 createDirectory(PH::Base::SubString directory);
 
 	PH_PLATFORM_API bool32 setWindowTitle(PH::Base::SubString title);
+
+	PH_PLATFORM_API PH::bool32 openFolderDialog(const PH::Platform::OpenFolderDialogInfo& info);
 
 
 	extern PH_PLATFORM_API Intern::LoadFileFN* loadFile;

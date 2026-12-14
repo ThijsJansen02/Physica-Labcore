@@ -198,6 +198,11 @@ namespace PH::LabCorePLT {
 	}
 
 	static PH::bool32 destroyView(View* data) {
+		Engine::destroyDisplay(&data->display);
+		data->objectidreadbuffer.destroy(&data->objectidreadbuffer);
+		
+		LabCore::getAssetLibrary()->destroyAssetIdentifier(data->scene.identifier);
+
 		return true;
 	}
 

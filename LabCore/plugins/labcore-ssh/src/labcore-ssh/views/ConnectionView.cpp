@@ -148,7 +148,7 @@ namespace PH::LabCoreSSH {
 
 		if (ImGui::BeginPopupModal("Create SSH connection")) {
 
-			ImGuiext::FilePath("directory", &dir, "", LabCore::getCurrentProjectDir().getC_Str(), PH_DIALOG_PATHMUSTEXIST);
+			ImGuiext::relativeFolder("directory", &dir, LabCore::getCurrentProjectDir().getC_Str());
 			ImGuiext::Input("remote ip", &remoteIP);
 			openOnCreate = ImGui::RadioButton("open on create", openOnCreate);
 

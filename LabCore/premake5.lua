@@ -108,4 +108,8 @@ project "LabCore"
 			"%{Library.cpython}"
 		}
 
+		postbuildcommands 
+		{
+			"{COPYDIR} \"%{prj.location}/res\" \"%{wks.location}/bin/" .. outputdir .. "/Platform/res\""
+		}
     

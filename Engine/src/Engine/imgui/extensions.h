@@ -95,6 +95,50 @@ namespace PH::ImGuiext {
 		return Input(label, text, 0);
 	}
 
+	inline PH::bool32 folder(const char* label, Engine::String* folderstring, const char* startingdir) {
+
+		bool r = false;
+
+		uint64 strhash = Base::stringHash(label);
+
+		ImGui::PushID((int)strhash);
+		if (ImGui::Button("...")) {
+			char buffer[256];
+			PH::Platform::OpenFolderDialogInfo info{};
+			info.resultbuffer = buffer;
+			info.resultbuffersize = 256;
+			info.startingdir = startingdir;
+			if (PH::Platform::openFolderDialog(info)) {
+				folderstring->set(buffer);
+				r |= true;
+			}
+		}
+		ImGui::SameLine();
+		r |= ImGuiext::Input(label, folderstring, 0);
+		ImGui::PopID();
+
+		if (r) {
+			folderstring->replace('\\', '/');
+		}
+
+		return r;
+
+	}
+
+	//lets the user pick a folder and makes it relative to the starting directory
+	inline PH::bool32 relativeFolder(const char* label, Engine::String* folderstring, const char* startingdir) {
+		bool32 r = false;
+		r |= folder(label, folderstring, startingdir);
+
+		//starting dir is nullptr
+		PH_DEBUG_ASSERT(startingdir)
+
+		if (r) {
+			Base::MakeRelative(folderstring, Base::SubString::create(startingdir));
+		}
+		return r;
+	}
+
 	inline PH::bool32 FilePath(const char* label, Engine::String* path, const char* filter, const char* startingdir, uint32 dialogflags) {
 		bool r = false;
 		
@@ -119,6 +163,10 @@ namespace PH::ImGuiext {
 		ImGui::SameLine();
 		r |= ImGuiext::Input(label, path, 0);
 		ImGui::PopID();
+
+		if (r) {
+			path->replace('\\', '/');
+		}
 		
 		return r;
 	}

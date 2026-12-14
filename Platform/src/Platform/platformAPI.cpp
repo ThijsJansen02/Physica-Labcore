@@ -105,6 +105,10 @@ namespace PH::Platform {
 	bool32 setWindowTitle(PH::Base::SubString title) {
 		return win32_setWindowTitle(title);
 	}
+
+	PH::bool32 openFolderDialog(const PH::Platform::OpenFolderDialogInfo& info) {
+		return win32_openFolderDialog(info);
+	}
 }
 
 bool loadPlatformAPI(PH::Platform::Intern::PlatformAPI* platform) {

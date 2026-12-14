@@ -9,6 +9,7 @@
 #include <pybind11/embed.h>
 
 #include <Engine/coreassets/Texture.h>
+#include <Engine/utils.h>
 
 namespace py = pybind11;
 
@@ -238,8 +239,6 @@ namespace PH::LabCore {
 
 	void deserializeProject(const char* filepath) {
 
-
-
 		//deserialize project must 
 		PH::Platform::setCurrentDirectory(appcontext->labcorehome.getSubString());
 		Engine::INFO << "opening project: " << filepath << "\n";
@@ -352,59 +351,50 @@ namespace PH::LabCore {
 		{
 			if (ImGui::BeginMenu("File")) {
 				if (ImGui::MenuItem("Open Project")) {
-					char buffer[256];
 
-					PH::Platform::OpenFileDialogInfo info{};
-					info.filter = "*.lcproj";
-					info.read = true;
-					info.startingdir = appcontext->projectpath.getC_Str();
-					info.resultbuffer = buffer;
-					info.resultbuffersize = 256;
-					info.flags = PH_DIALOG_FILEMUSTEXIST;
+					Engine::String projectpath = Engine::getFileNameFileDialog("*.lcproj");
 
-					if (PH::Platform::openFileDialog(info)) {
+					if (!projectpath.isEmpty()) {
 
 						serializeProject(appcontext->projectpath.getC_Str());
-
 						destroyAllViewInstances(&appcontext->viewinstances);
 
 						//remove all assets from the previous project
 						appcontext->assets.removeAllSerializabeAssets();
 
-						Base::stringReplace(buffer, '\\', '/');
-						deserializeProject(buffer);
+						PH::Platform::setCurrentDirectory(appcontext->labcorehome.getSubString());
+
+						projectpath.replace('\\', '/');
+						deserializeProject(projectpath.getC_Str());
 					}
+
+					PH::Platform::setCurrentDirectory(appcontext->projectdir.getSubString());
 				}
 
 				if (ImGui::MenuItem("New Project")) {
 
-					char buffer[256];
+					Engine::String projectpath = Engine::getFileNameFileDialog("*.lcproj", PH_DIALOG_PATHMUSTEXIST);
 
-					PH::Platform::OpenFileDialogInfo info{};
-					info.filter = LabCore::projectextension;
-					info.read = true;
-					info.resultbuffer = buffer;
-					info.resultbuffersize = 256;
-					info.flags = PH_DIALOG_PATHMUSTEXIST;
-
-					if (PH::Platform::openFileDialog(info)) {
+					if (!projectpath.isEmpty()) {
 
 						serializeProject(appcontext->projectpath.getC_Str());
-
 						destroyAllViewInstances(&appcontext->viewinstances);
 
+						PH::Platform::setCurrentDirectory(appcontext->labcorehome.getSubString());
 						//remove all assets from the previous project
 						appcontext->assets.removeAllSerializabeAssets();
 
-						Engine::String newprojectpath = Engine::String::create(buffer);
-						newprojectpath.replace('\\', '/');
+						projectpath.replace('\\', '/');
 
-						Base::setExtension(&newprojectpath, LabCore::projectextension);
+						Base::setExtension(&projectpath, LabCore::projectextension);
 						
-						appcontext->projectpath.set(newprojectpath);
-						appcontext->projectdir.set(newprojectpath.getSubString().getTillLast('/'));
+						appcontext->projectpath.set(projectpath);
+						appcontext->projectdir.set(projectpath.getSubString().getTillLast('/'));
 
+						Engine::String::destroy(&projectpath);
 					}
+
+					PH::Platform::setCurrentDirectory(appcontext->projectdir.getSubString());
 				}
 
 				if (ImGui::MenuItem("import asset")) {

@@ -1,4 +1,5 @@
 #include <Windows.h>
+#include <ShObjIdl.h>
 
 #include "Base/Memory.h"
 #include "Base/Datastructures/String.h"
@@ -605,11 +606,91 @@ PH::bool32 win32_setCurrentDirectory(PH::Base::SubString directory) {
 	str.replace('/', '\\');
 	bool r = SetCurrentDirectoryA(str.getC_Str());
 	if (!r) {
+		INFO << "set current directory failed, directory" << directory.getC_Str() << "\n";
 		win32_printLastError();
 	}
 
 	PH::Base::String<PlatformAllocator>::destroy(&str);
 	return r;
+}
+
+PH::bool32 win32_openFolderDialog(const PH::Platform::OpenFolderDialogInfo& info) {
+
+	HRESULT hr = CoInitializeEx(
+		nullptr,
+		COINIT_APARTMENTTHREADED
+	);
+
+	bool uninitialize = SUCCEEDED(hr);
+
+	if (FAILED(hr) && hr != RPC_E_CHANGED_MODE)
+		return false;
+
+	IFileDialog* dialog = nullptr;
+
+	hr = CoCreateInstance(
+		CLSID_FileOpenDialog,
+		nullptr,
+		CLSCTX_INPROC_SERVER,
+		IID_PPV_ARGS(&dialog)
+	);
+
+	PH::bool32 result = false;
+	
+	if (SUCCEEDED(hr))
+	{
+		DWORD options;
+		dialog->GetOptions(&options);
+
+		dialog->SetOptions(
+			options | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM
+		);
+
+		hr = dialog->Show(nullptr);
+
+		if (SUCCEEDED(hr))
+		{
+			IShellItem* item = nullptr;
+
+			hr = dialog->GetResult(&item);
+
+			if (SUCCEEDED(hr))
+			{
+				PWSTR path = nullptr;
+
+				hr = item->GetDisplayName(
+					SIGDN_FILESYSPATH,
+					&path
+				);
+
+				if (SUCCEEDED(hr))
+				{
+					WideCharToMultiByte(
+						CP_UTF8,
+						0,
+						path,
+						-1,             // Null-terminated input
+						info.resultbuffer,
+						info.resultbuffersize,
+						nullptr,
+						nullptr
+					);
+
+					result = true;
+					CoTaskMemFree(path);
+				}
+
+				item->Release();
+			}
+		}
+
+		dialog->Release();
+	}
+
+	if (uninitialize)
+		CoUninitialize();
+
+	return result;
 }
 
 PH_OPEN_FILE_DIALOG(win32_openFileDialog) {
@@ -623,8 +704,6 @@ PH_OPEN_FILE_DIALOG(win32_openFileDialog) {
 	ofn.hwndOwner = platformcontext.windowhandle;
 	ofn.lpstrFile = szFile;
 	ofn.nMaxFile = sizeof(szFile);
-
-
 
 	ofn.lpstrInitialDir = info.startingdir;
 	ofn.lpstrFilter = info.filter;

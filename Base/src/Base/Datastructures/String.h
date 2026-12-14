@@ -535,7 +535,7 @@ namespace PH::Base {
 		}
 
 		bool32 isEmpty() {
-			return m_Str == nullptr || m_Size == 0;
+			return m_Str == nullptr || m_Size < 1;
 		}
 
 		bool32 contains(char c) {
@@ -643,6 +643,10 @@ namespace PH::Base {
 		while (relpath.getLength() > 0 && homedirstr.getLength() > 0 && relpath[0] == homedirstr[0]) {
 			relpath = relpath.moveHead(1);
 			homedirstr = homedirstr.moveHead(1);
+		}
+
+		if (relpath[0] == '/') {
+			relpath = relpath.moveHead(1);
 		}
 
 		if (homedirstr.getLength() > 0) {

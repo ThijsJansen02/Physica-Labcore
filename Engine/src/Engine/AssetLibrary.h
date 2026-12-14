@@ -59,8 +59,9 @@ namespace PH::Engine {
 		static AssetLibrary createAssetLibrary();
 
 		void addAssetType(const AssetDescription& description);
-
 	private:
+		
+
 		AssetDescription* getAssetDescription(AssetDescriptionID id) {
 			return &assetpools.get_last(id)->description;
 		}
@@ -88,16 +89,15 @@ namespace PH::Engine {
 				desc->destroy_(id->assetdata);
 			}
 
-			if (id->assetdata) {
+			if (id->assetdata && (id->flags & PH_ASSET_SERIALIZABLE)) {
 				Engine::Allocator::dealloc(id->assetdata);
 			}
 
 			id->status = UNLOADED;
 		}
 
-		//destroys an asset identifier and any asset that is still attached to it
 		void destroyAssetIdentifier(AssetIdentifier* id, AssetPool* pool) {
-			
+
 			//if an asset loader thread is loading the asset, wait till it has finished loading
 			while (id->status == LOADING) {
 				Sleep(100);
@@ -292,6 +292,16 @@ namespace PH::Engine {
 		}
 
 	public:
+
+		//destroys an asset identifier and any asset that is still attached to it
+		//be carefull when calling this, any system still referencing the asset will fail or show unexpected behavior
+		//If you do not know what your doing, use release asset. This will decrease the usercounter of the asset and will destroy the asset if no systems are referencing the asset anymore
+		void destroyAssetIdentifier(AssetIdentifier* id) {
+			auto* assetpool = getAssetPool(id->assetdescription);
+			PH_DEBUG_ASSERT(assetpool, "identifier is of an unknown assettype");
+
+			destroyAssetIdentifier(id, assetpool);
+		}
 
 		//includes an asset from a file that is not yet included
 		void includeAsset(const char* filepath) {
@@ -525,7 +535,7 @@ namespace PH::Engine {
 			AssetPool* pool = getAssetPool<Asset>();
 
 			if (pool->assets.contains_key(id)) {
-				Engine::WARN << "adding asset that already exists, remove asset before including new asset!\n";
+				Engine::WARN << "adding asset that already exists, remove old asset before adding asset";
 				return nullptr;
 			}
  
@@ -547,6 +557,11 @@ namespace PH::Engine {
 		template<typename Asset>
 		AssetIdentifier* addPersistentAsset(Asset* asset, AssetID id, const char* name) {
 			AssetIdentifier* identifier = addPersistentAsset<Asset>(asset, id);
+			if (!identifier) {
+				Engine::WARN << "Failed to add asset with name: " << name << "\n";
+				return nullptr;
+			}
+
 			addReferenceToAsset<Asset>(asset, name);
 			return identifier;
 		}
