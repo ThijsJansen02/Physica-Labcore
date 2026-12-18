@@ -1,5 +1,5 @@
 
-VULKAN_SDK = os.getenv("VULKAN_SDK")
+VULKAN_SDK = os.getenv("VULKAN_SDK") or "%{PhysicaLocation}/dep/VulkanSDK/1.4.357.0"
 
 IncludeDir = {}
 IncludeDir["platform"] = "%{PhysicaLocation}/Platform/src"
@@ -66,6 +66,7 @@ Library["libssh"] = "%{LibraryDir.libssh}/Release/ssh.lib"
 
 Library["zlib_debug"] = "%{LibraryDir.zlib}/Debug/zsd.lib"
 Library["zlib"] = "%{LibraryDir.zlib}/Release/zs.lib"
+
 
 Library["shaderC_Debug"] = "%{LibraryDir.vulkanSDK}/shaderc_sharedd.lib"
 Library["SPIRV_Cross_Debug"] = "%{LibraryDir.vulkanSDK}/spirv-cross-cored.lib"
